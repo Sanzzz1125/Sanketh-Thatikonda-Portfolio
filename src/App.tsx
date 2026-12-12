@@ -1,108 +1,130 @@
-import { useEffect, useState } from "react";
-import Scene from "./components/canvas/Scene";
-import CustomCursor from "./components/CustomCursor";
-import ScrollProgress from "./components/ScrollProgress";
-import Preloader from "./components/Preloader";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import Loader from "./components/Loader";
 import Nav from "./components/Nav";
+import Cursor from "./components/Cursor";
+import CommandPalette from "./components/CommandPalette";
 import Hero from "./components/Hero";
 import About from "./components/About";
-import SkillsSection from "./components/SkillsSection";
 import Work from "./components/Work";
+import Experience from "./components/Experience";
+import Skills from "./components/Skills";
 import Contact from "./components/Contact";
-import {
-    useIsCoarsePointer,
-    useIsMobile,
-    usePrefersReducedMotion,
-} from "./hooks/useMediaQuery";
-import { useSmoothScroll, scrollToSection } from "./hooks/useSmoothScroll";
+import { useIsCoarsePointer, useIsMobile, usePrefersReducedMotion } from "./hooks/useMediaQuery";
+import { scrollToSection, useSmoothScroll } from "./hooks/useSmoothScroll";
+import { gsap, ScrollTrigger } from "./lib/gsap";
+import { store } from "./lib/store";
+
+const Stage = lazy(() => import("./gl/Stage"));
+
+function supportsWebGL() {
+    try {
+        const c = document.createElement("canvas");
+        return Boolean(c.getContext("webgl2") || c.getContext("webgl"));
+    } catch {
+        return false;
+    }
+}
 
 export default function App() {
-    const [activeTab, setActiveTab] = useState<string>("HOME");
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const [loaded, setLoaded] = useState(false);
-    const [showPreloader, setShowPreloader] = useState(false);
-
     const reducedMotion = usePrefersReducedMotion();
     const mobile = useIsMobile();
-    const coarsePointer = useIsCoarsePointer();
+    const coarse = useIsCoarsePointer();
+    const glEnabled = useMemo(() => !reducedMotion && supportsWebGL(), [reducedMotion]);
+    const [paletteOpen, setPaletteOpen] = useState(false);
 
     useSmoothScroll(!reducedMotion);
 
-    // Always plays on mount — previously skipped entirely under
-    // prefers-reduced-motion, which is almost certainly why it looked like
-    // it was missing (that OS setting is commonly on without realizing it).
-    // Preloader itself now shortens to a near-instant version for
-    // reduced-motion instead of being skipped outright.
+    // Pointer + click feed the glass drop.
     useEffect(() => {
-        setShowPreloader(true);
+        const move = (e: PointerEvent) => {
+            store.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+            store.pointer.y = -((e.clientY / window.innerHeight) * 2 - 1);
+            store.pointer.active = true;
+        };
+        const leave = () => (store.pointer.active = false);
+        const down = () => {
+            store.clicks += 1;
+        };
+        window.addEventListener("pointermove", move, { passive: true });
+        window.addEventListener("pointerdown", down, { passive: true });
+        document.documentElement.addEventListener("pointerleave", leave);
+        return () => {
+            window.removeEventListener("pointermove", move);
+            window.removeEventListener("pointerdown", down);
+            document.documentElement.removeEventListener("pointerleave", leave);
+        };
     }, []);
 
-    const handlePreloaderComplete = () => {
-        setLoaded(true);
-        setShowPreloader(false);
-    };
-
+    // ⌘K / Ctrl+K opens the command palette.
     useEffect(() => {
-        const ids = ["home", "about", "skills", "work", "contact"];
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        setActiveTab(entry.target.id.toUpperCase());
+        const onKey = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+                e.preventDefault();
+                setPaletteOpen((o) => !o);
+            }
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, []);
+
+    // In-page anchors go through Lenis so they glide instead of jumping.
+    useEffect(() => {
+        const onClick = (e: MouseEvent) => {
+            const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+            if (!a) return;
+            e.preventDefault();
+            scrollToSection(a.getAttribute("href")!.slice(1));
+        };
+        document.addEventListener("click", onClick);
+        return () => document.removeEventListener("click", onClick);
+    }, []);
+
+    // Fade-up for anything marked data-reveal.
+    useEffect(() => {
+        const io = new IntersectionObserver(
+            (entries) =>
+                entries.forEach((e) => {
+                    if (e.isIntersecting) {
+                        e.target.classList.add("is-in");
+                        io.unobserve(e.target);
                     }
-                });
-            },
-            { threshold: 0.3 },
+                }),
+            { rootMargin: "0px 0px -8% 0px" },
         );
-        ids.forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) observer.observe(el);
-        });
-        return () => observer.disconnect();
+        document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+        return () => io.disconnect();
     }, []);
 
-    const handleNavigate = (item: string) => {
-        setActiveTab(item);
-        setMobileMenuOpen(false);
-        scrollToSection(item.toLowerCase());
-    };
+    const onLoaded = useCallback(() => {
+        document.documentElement.classList.add("is-ready");
+        gsap.to(store, { intro: 1, duration: 1.9, ease: "power1.out", delay: 0.25 });
+        ScrollTrigger.refresh();
+    }, []);
 
     return (
-        <div className="relative min-h-screen bg-black text-white selection:bg-white selection:text-black overflow-x-hidden custom-scrollbar">
-            <Scene mobile={mobile} reducedMotion={reducedMotion} />
-            <div className="vignette-overlay" aria-hidden="true" />
+        <>
+            {glEnabled && (
+                <Suspense fallback={null}>
+                    <Stage mobile={mobile} />
+                </Suspense>
+            )}
+            {!glEnabled && <div className="static-bg" aria-hidden="true" />}
+            <div className="grain" aria-hidden="true" />
+            {!coarse && !reducedMotion && <Cursor />}
 
-            {!coarsePointer && !reducedMotion && <CustomCursor />}
+            <Nav onOpenPalette={() => setPaletteOpen(true)} />
 
-            <ScrollProgress />
-
-            <Nav
-                activeTab={activeTab}
-                onNavigate={handleNavigate}
-                mobileMenuOpen={mobileMenuOpen}
-                onToggleMobileMenu={() => setMobileMenuOpen((o) => !o)}
-            />
-
-            <main className="relative z-10 md:ml-24 px-5 sm:px-8 md:px-12 lg:px-24">
-                <Hero
-                    onNavigate={handleNavigate}
-                    loaded={loaded}
-                    reducedMotion={reducedMotion}
-                />
+            <main>
+                <Hero />
                 <About />
-                <SkillsSection reducedMotion={reducedMotion} />
                 <Work />
+                <Experience />
+                <Skills />
                 <Contact />
             </main>
 
-            <div className="grain-overlay" aria-hidden="true" />
-
-            {showPreloader && (
-                <Preloader
-                    onComplete={handlePreloaderComplete}
-                    reducedMotion={reducedMotion}
-                />
-            )}
-        </div>
+            <CommandPalette isOpen={paletteOpen} onClose={() => setPaletteOpen(false)} />
+            <Loader glEnabled={glEnabled} onDone={onLoaded} />
+        </>
     );
 }

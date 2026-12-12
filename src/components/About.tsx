@@ -1,132 +1,64 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { motion } from "motion/react";
-import { ChevronRight } from "lucide-react";
-import { EDUCATION, EXPERIENCE } from "../data/content";
-import RevealHeading from "./RevealHeading";
-import { gsap, ScrollTrigger } from "../lib/gsap";
+import { useEffect, useRef } from "react";
+import { gsap } from "../lib/gsap";
+import { ABOUT, STATS } from "../data/content";
+import AboutTerminal from "./AboutTerminal";
+import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
 
-function TimelineRail({ children }: { children: ReactNode }) {
-    const railRef = useRef<HTMLDivElement>(null);
-    const fillRef = useRef<HTMLDivElement>(null);
+export default function About() {
+    const textRef = useRef<HTMLParagraphElement>(null);
+    const reducedMotion = usePrefersReducedMotion();
 
     useEffect(() => {
-        const rail = railRef.current;
-        const fill = fillRef.current;
-        if (!rail || !fill) return;
-
+        const el = textRef.current;
+        if (!el) return;
+        const words = el.querySelectorAll(".w");
         const tween = gsap.fromTo(
-            fill,
-            { scaleY: 0 },
+            words,
+            { opacity: 0.12 },
             {
-                scaleY: 1,
+                opacity: 1,
+                stagger: 0.04,
                 ease: "none",
                 scrollTrigger: {
-                    trigger: rail,
-                    start: "top 80%",
-                    end: "bottom 65%",
-                    scrub: 0.6,
+                    trigger: el,
+                    start: "top 78%",
+                    end: "bottom 50%",
+                    scrub: true,
                 },
             },
         );
-
         return () => {
-            (tween as any)?.scrollTrigger?.kill();
+            tween.scrollTrigger?.kill();
             tween.kill();
         };
     }, []);
 
     return (
-        <div ref={railRef} className="timeline-rail">
-            <div ref={fillRef} className="timeline-fill" />
-            {children}
-        </div>
-    );
-}
-
-export default function About() {
-    return (
-        <section id="about" className="py-24 sm:py-32 border-t border-white/10">
-            <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
-                <div>
-                    <RevealHeading className="mono-heading text-4xl sm:text-5xl mb-10 sm:mb-12">
-                        Educational <br /> Journey
-                    </RevealHeading>
-                    <TimelineRail>
-                        <div className="space-y-12 sm:space-y-16">
-                            {EDUCATION.map((edu) => (
-                                <motion.div
-                                    key={edu.school}
-                                    initial={{ opacity: 0, x: -20 }}
-                                    whileInView={{ opacity: 1, x: 0 }}
-                                    viewport={{ once: true, margin: "-100px" }}
-                                    className="group"
-                                >
-                                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-3 gap-1">
-                                        <h3 className="mono-heading text-lg sm:text-2xl group-hover:text-white transition-colors">
-                                            {edu.school}
-                                        </h3>
-                                        <span className="text-xs sm:text-sm text-white/40 tracking-widest shrink-0">
-                                            {edu.period}
-                                        </span>
-                                    </div>
-                                    <p className="text-base text-white/60 mb-4">
-                                        {edu.degree}
-                                    </p>
-                                    <div className="flex items-center gap-4">
-                                        <span className="mono-heading text-2xl sm:text-3xl text-white">
-                                            {edu.stats}
-                                        </span>
-                                        <span className="h-px bg-white/20 flex-grow" />
-                                    </div>
-                                    <p className="text-sm text-white/40 mt-4 leading-relaxed italic">
-                                        {edu.details}
-                                    </p>
-                                </motion.div>
-                            ))}
-                        </div>
-                    </TimelineRail>
+        <section id="about" className="section about" data-blob="0.955,0.885,0.05" data-blob-m="0.85,0.5,0">
+            <p className="eyebrow mono" data-reveal>
+                (01) About
+            </p>
+            <div className="about-grid">
+                <div className="about-side" data-reveal>
+                    <AboutTerminal reducedMotion={reducedMotion} />
                 </div>
 
-                <div>
-                    <RevealHeading className="mono-heading text-4xl sm:text-5xl mb-10 sm:mb-12 mt-12 lg:mt-0">
-                        Internship <br /> Experience
-                    </RevealHeading>
-                    <TimelineRail>
-                        <div className="space-y-12 sm:space-y-16">
-                            {EXPERIENCE.map((exp) => (
-                                <motion.div
-                                    key={exp.company}
-                                    initial={{ opacity: 0, x: 20 }}
-                                    whileInView={{ opacity: 1, x: 0 }}
-                                    viewport={{ once: true, margin: "-100px" }}
-                                    className="group"
-                                >
-                                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-3 gap-1">
-                                        <h3 className="mono-heading text-lg sm:text-2xl group-hover:text-white transition-colors">
-                                            {exp.company}
-                                        </h3>
-                                        <span className="text-xs sm:text-sm text-white/40 tracking-widest shrink-0">
-                                            {exp.period}
-                                        </span>
-                                    </div>
-                                    <p className="text-sm text-white/60 mb-6 uppercase tracking-widest">
-                                        {exp.role}
-                                    </p>
-                                    <ul className="space-y-4">
-                                        {exp.details.map((detail, i) => (
-                                            <li
-                                                key={i}
-                                                className="flex items-start gap-3 text-sm sm:text-base text-white/40 leading-relaxed"
-                                            >
-                                                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--accent-cyan)] mt-0.5 flex-shrink-0" />
-                                                {detail}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </motion.div>
-                            ))}
-                        </div>
-                    </TimelineRail>
+                <div className="about-copy">
+                    <p ref={textRef} className="statement">
+                        {ABOUT.split(" ").map((w, i) => (
+                            <span className="w" key={i}>
+                                {w}{" "}
+                            </span>
+                        ))}
+                    </p>
+                    <dl className="stats">
+                        {STATS.map((s, i) => (
+                            <div className="stat" key={s.label} data-reveal style={{ ["--d" as string]: `${i * 0.08}s` }}>
+                                <dt className="display stat-value">{s.value}</dt>
+                                <dd className="mono dim">{s.label}</dd>
+                            </div>
+                        ))}
+                    </dl>
                 </div>
             </div>
         </section>

@@ -1,47 +1,50 @@
 # Sanketh Thatikonda — Portfolio
 
-React 19 + TypeScript + Vite + Tailwind v4, with a Three.js/R3F hero scene,
-GSAP (ScrollTrigger/SplitText/ScrambleText) scroll choreography, Lenis smooth
-scroll, and a draggable CSS-3D skills sphere.
+A liquid-glass portfolio: React 19 + TypeScript + Vite, with a React Three
+Fiber scene (refractive glass drop, WebGL text and images), GSAP
+ScrollTrigger and Lenis smooth scroll.
+
+The previous design lives on the `old-design` branch.
 
 ## Run locally
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:3000
 ```
-
-Type-check + production build:
 
 ```bash
-npm run lint    # tsc --noEmit
-npm run build   # outputs to dist/
+npm run lint     # type-check
+npm run build    # production build in dist/
 ```
 
-## Structure
+## Edit content
 
-- `src/components/canvas/` — the persistent WebGL layer (`Scene.tsx` mounts
-  the `<Canvas>`; `HoloCore.tsx` is the shader-driven hero blob;
-  `ParticleField.tsx` is the ambient starfield)
-- `src/three/CoreMaterial.ts` — the custom GLSL shader for the hero blob
-- `src/components/` — page sections (`Hero`, `About`, `SkillsSection`,
-  `Work`, `Contact`) plus shared pieces (`Nav`, `Preloader`, `CustomCursor`,
-  `ProjectCard`, `RevealHeading`, `ScrambleReveal`, `ScrollProgress`)
-- `src/hooks/` — `useMagnetic` (magnetic buttons), `useTilt` (3D card tilt),
-  `useCountUp`, `useMediaQuery` (mobile / coarse-pointer / reduced-motion),
-  `useSmoothScroll` (Lenis + GSAP ticker)
-- `src/data/content.ts` — all copy/data (projects, skills, education,
-  experience, contact) — edit this to update content without touching layout
+Everything you'd want to change is in **`src/data/content.ts`**: projects
+(order, copy, stats, links, colours), the About paragraph, stats, skills,
+experience and contact details. Project screenshots live in
+`public/projects/`.
+
+## How it's built
+
+- `src/gl/` — the fixed WebGL layer behind the page
+  - `Stage.tsx` mounts the canvas, environment and everything below
+  - `LiquidGlass.tsx` the glass drop: noise wobble, pointer pull, click ripple.
+    Sections declare where it rests with `data-blob="x,y,radius"`, elements
+    with `data-lens` make it follow the cursor, and `data-blob-dock` slots
+    (the Spinvert ring) pull it in
+  - `GLText.tsx` / `GLImage.tsx` mirror DOM elements marked `data-gl-text` /
+    `data-gl-img` into WebGL so the glass can refract them
+  - `Backdrop.tsx` the flowing background, tinted per project
+- `src/components/` — page sections, plus the live product demos in
+  `demos/` (Spinvert ring, Notchly notch), the About terminal, the ⌘K command
+  palette, cursor, loader and logo
+- `src/lib/store.ts` — shared state between the page and the WebGL layer
 
 ## Notes
 
-- Respects `prefers-reduced-motion`: skips the preloader, the WebGL canvas,
-  and the skills sphere (falls back to a plain grid).
-- The custom cursor and pointer-tilt effects only activate on hover-capable,
-  fine-pointer devices (i.e. not touch).
-- Accent colors are CSS vars in `src/index.css` (`--accent-cyan`,
-  `--accent-violet`, `--accent-magenta`) — change those in one place to
-  retheme everything (shader colors are separate, in `CoreMaterial.ts`).
-- The hero blob's position/intensity are tuned constants at the top of
-  `HoloCore.tsx` (`baseX`, `endX`, `uIntensity`) if you want it bigger,
-  smaller, or repositioned.
+- With `prefers-reduced-motion` or no WebGL, the site falls back to a plain
+  DOM version with the same content.
+- Phones get a lighter scene; the glass hides between hero and contact.
+- The logo (`ST_`) and favicon are drawn from the Unbounded font outlines in
+  `src/components/logoPaths.ts` and `public/favicon.svg`.
