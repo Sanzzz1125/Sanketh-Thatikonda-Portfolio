@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { CONTACT } from "../data/content";
 import { scrollToSection } from "../hooks/useSmoothScroll";
-import resume from "../assets/resume.pdf";
+import { RESUME_URL as resume } from "../data/content";
 
 type Kind = "cmd" | "out" | "ls" | "ok" | "err" | "hint";
 interface Line {

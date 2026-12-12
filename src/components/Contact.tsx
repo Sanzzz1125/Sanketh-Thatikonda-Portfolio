@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowUpRight, Check, Copy, FileDown, Github, Linkedin, Mail, Phone } from "lucide-react";
 import { CONTACT } from "../data/content";
-import resume from "../assets/resume.pdf";
+import { RESUME_URL as resume } from "../data/content";
 
 export function useCopy() {
     const [copied, setCopied] = useState(false);

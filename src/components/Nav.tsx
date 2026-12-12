@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NAV_ITEMS } from "../data/content";
 import { scrollToSection } from "../hooks/useSmoothScroll";
-import resume from "../assets/resume.pdf";
+import { RESUME_URL as resume } from "../data/content";
 import Logo from "./Logo";
 
 export default function Nav({ onOpenPalette }: { onOpenPalette: () => void }) {

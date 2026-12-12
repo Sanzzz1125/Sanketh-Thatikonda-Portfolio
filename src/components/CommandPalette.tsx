@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CONTACT, NAV_ITEMS, PROJECTS } from "../data/content";
 import { scrollToSection, stopScroll } from "../hooks/useSmoothScroll";
-import resume from "../assets/resume.pdf";
+import { RESUME_URL as resume } from "../data/content";
 
 interface Action {
     id: string;

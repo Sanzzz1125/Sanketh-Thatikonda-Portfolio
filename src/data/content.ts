@@ -242,6 +242,9 @@ export const STATS = [
     { value: "02", label: "internships" },
 ];
 
+/** Served from /public under its real name so downloads are named properly. */
+export const RESUME_URL = "/Sanketh_Thatikonda_Resume.pdf";
+
 export const CONTACT = {
     email: "sanketh.thatikonda@gmail.com",
     phone: "+91 9573530101",
