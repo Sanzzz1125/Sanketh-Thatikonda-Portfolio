@@ -9,7 +9,7 @@ import Work from "./components/Work";
 import Experience from "./components/Experience";
 import Skills from "./components/Skills";
 import Contact from "./components/Contact";
-import { useIsCoarsePointer, useIsMobile, usePrefersReducedMotion } from "./hooks/useMediaQuery";
+import { useIsCoarsePointer, useIsLite, usePrefersReducedMotion } from "./hooks/useMediaQuery";
 import { scrollToSection, useSmoothScroll } from "./hooks/useSmoothScroll";
 import { gsap, ScrollTrigger } from "./lib/gsap";
 import { store } from "./lib/store";
@@ -27,7 +27,7 @@ function supportsWebGL() {
 
 export default function App() {
     const reducedMotion = usePrefersReducedMotion();
-    const mobile = useIsMobile();
+    const lite = useIsLite();
     const coarse = useIsCoarsePointer();
     const glEnabled = useMemo(() => !reducedMotion && supportsWebGL(), [reducedMotion]);
     const [paletteOpen, setPaletteOpen] = useState(false);
@@ -105,7 +105,7 @@ export default function App() {
         <>
             {glEnabled && (
                 <Suspense fallback={null}>
-                    <Stage mobile={mobile} />
+                    <Stage lite={lite} />
                 </Suspense>
             )}
             {!glEnabled && <div className="static-bg" aria-hidden="true" />}
@@ -124,7 +124,7 @@ export default function App() {
             </main>
 
             <CommandPalette isOpen={paletteOpen} onClose={() => setPaletteOpen(false)} />
-            <Loader glEnabled={glEnabled} onDone={onLoaded} />
+            <Loader waitForAssets={glEnabled && !lite} onDone={onLoaded} />
         </>
     );
 }

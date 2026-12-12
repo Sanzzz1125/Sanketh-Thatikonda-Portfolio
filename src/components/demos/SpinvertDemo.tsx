@@ -176,6 +176,7 @@ export default function SpinvertDemo() {
                                     key={s.label}
                                     className={`spv-slice ${isActive ? "is-active" : ""}`}
                                     onPointerEnter={() => enter(s)}
+                                    onClick={() => enter(s)}
                                     style={{ ["--i" as string]: i }}
                                 >
                                     <path d={slicePath(c - span / 2, c + span / 2)} fill={fill} />

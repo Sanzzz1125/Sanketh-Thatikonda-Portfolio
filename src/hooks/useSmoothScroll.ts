@@ -38,7 +38,7 @@ export function scrollToSection(id: string) {
     const el = document.getElementById(id);
     if (!el) return;
     if (lenisRef.current) {
-        lenisRef.current.scrollTo(el, { offset: 0, duration: 1.4 });
+        lenisRef.current.scrollTo(el, { offset: 0, duration: 1.4, force: true });
         return;
     }
     el.scrollIntoView({ behavior: "smooth" });

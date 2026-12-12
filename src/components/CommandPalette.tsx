@@ -93,8 +93,13 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
     const runAt = (i: number) => {
         const a = filtered[i];
         if (!a) return;
-        a.run();
-        if (a.id !== "copy-email") onClose();
+        if (a.id === "copy-email") {
+            a.run();
+            return;
+        }
+        onClose();
+        // Scrolling is paused while the menu is open; act once it has resumed.
+        window.setTimeout(a.run, 60);
     };
 
     const onKey = (e: React.KeyboardEvent) => {

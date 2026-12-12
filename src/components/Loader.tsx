@@ -3,7 +3,8 @@ import { useProgress } from "@react-three/drei";
 import Logo from "./Logo";
 
 interface LoaderProps {
-    glEnabled: boolean;
+    /** Wait for WebGL textures (desktop only); otherwise just fonts. */
+    waitForAssets: boolean;
     onDone: () => void;
 }
 
@@ -16,7 +17,7 @@ const EXIT_MS = 1000;
  * with a short minimum so the reveal never flashes, and a hard cap so a
  * slow image can never trap the visitor.
  */
-export default function Loader({ glEnabled, onDone }: LoaderProps) {
+export default function Loader({ waitForAssets, onDone }: LoaderProps) {
     const { progress, active, total } = useProgress();
     const [shown, setShown] = useState(0);
     const [leaving, setLeaving] = useState(false);
@@ -37,8 +38,8 @@ export default function Loader({ glEnabled, onDone }: LoaderProps) {
         const tick = (now: number) => {
             const elapsed = now - start;
             const p = live.current;
-            const assetsDone = !glEnabled || (p.total > 0 && !p.active);
-            const target = glEnabled ? (assetsDone ? 100 : Math.min(p.progress, 96)) : 100;
+            const assetsDone = !waitForAssets || (p.total > 0 && !p.active);
+            const target = waitForAssets ? (assetsDone ? 100 : Math.min(p.progress, 96)) : 100;
             value += (target - value) * 0.08;
             setShown(Math.round(value));
 
@@ -55,7 +56,7 @@ export default function Loader({ glEnabled, onDone }: LoaderProps) {
         };
         frame = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(frame);
-    }, [glEnabled]);
+    }, [waitForAssets]);
 
     if (gone) return null;
 

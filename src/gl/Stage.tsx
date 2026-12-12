@@ -31,16 +31,22 @@ class GLBoundary extends Component<{ children: ReactNode }, { failed: boolean }>
     }
 }
 
-export default function Stage({ mobile }: { mobile: boolean }) {
+export default function Stage({ lite }: { lite: boolean }) {
+    // Desktop mirrors the hero/contact text and screenshots into WebGL so the
+    // glass can bend them. Touch devices keep them as plain DOM (no lag).
+    const mirror = !lite;
     return (
         <GLBoundary>
             <div className="stage" aria-hidden="true">
                 <Canvas
                     flat
-                    dpr={[1, mobile ? 1.5 : 1.75]}
+                    dpr={[1, lite ? 1.5 : 1.75]}
                     camera={{ position: [0, 0, 10], fov: 30 }}
                     gl={{ antialias: true, powerPreference: "high-performance" }}
-                    onCreated={() => document.documentElement.classList.add("gl-on")}
+                    onCreated={() => {
+                        document.documentElement.classList.add("gl-on");
+                        if (mirror) document.documentElement.classList.add("gl-mirror");
+                    }}
                 >
                     <color attach="background" args={["#05060a"]} />
                     <Suspense fallback={null}>
@@ -51,13 +57,13 @@ export default function Stage({ mobile }: { mobile: boolean }) {
                             <Lightformer form="rect" intensity={1.2} color="#ffd6f0" position={[6, -1, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
                             <Lightformer form="ring" intensity={2.5} position={[2, 2, 6]} scale={2} />
                         </Environment>
-                        {GL_TEXTS.map((t) => (
+                        {mirror && GL_TEXTS.map((t) => (
                             <GLText key={t.id} id={t.id} introDelay={t.introDelay} />
                         ))}
-                        {IMAGES.map((src) => (
+                        {mirror && IMAGES.map((src) => (
                             <GLImage key={src} src={src} />
                         ))}
-                        <LiquidGlass mobile={mobile} />
+                        <LiquidGlass mobile={lite} />
                     </Suspense>
                 </Canvas>
             </div>

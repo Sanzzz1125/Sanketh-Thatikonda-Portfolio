@@ -129,7 +129,13 @@ html.lenis body {
 /* ---------- WebGL layer ---------- */
 .stage {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* Large-viewport height: the canvas doesn't resize (and flash) when the
+     mobile address bar shows or hides. */
+  height: 100vh;
+  height: 100lvh;
   z-index: 0;
   pointer-events: none;
 }
@@ -147,10 +153,10 @@ main {
   z-index: 2;
 }
 /* DOM copies of WebGL text/images stay in the layout but become invisible. */
-html.gl-on .gl-text {
+html.gl-mirror .gl-text {
   color: transparent;
 }
-html.gl-on .gl-img img {
+html.gl-mirror .gl-img img {
   opacity: 0;
 }
 .gl-img {
@@ -1124,8 +1130,8 @@ html.gl-on .spv-bg {
 }
 .spv-stage {
   position: relative;
-  height: 86%;
-  aspect-ratio: 1;
+  width: 86cqh;
+  height: 86cqh;
 }
 .spv-svg {
   width: 100%;
@@ -1627,4 +1633,16 @@ html.gl-on .spv-ball {
 }
 @keyframes caret {
   50% { opacity: 0; }
+}
+
+/* ---------- touch / small screens ---------- */
+@media (max-width: 899px), (hover: none), (pointer: coarse) {
+  .grain { animation: none; inset: 0; }
+}
+@media (max-width: 899px) {
+  .media-demo-notchly { aspect-ratio: 4 / 3.4; }
+  .ntc-laptop { width: 100%; }
+  .ntc-notch.is-open { width: 74cqw; height: calc(74cqw / 2.93); }
+  .ntc-tabs { font-size: 9px; }
+  .ntc-tabs span { padding: 6px 9px; }
 }

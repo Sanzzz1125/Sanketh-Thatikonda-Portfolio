@@ -24,7 +24,7 @@ export default function Hero() {
             id="top"
             className="hero"
             data-blob="0.8,0.34,0.15"
-            data-blob-m="0.6,0.29,0.13"
+            data-blob-m="0.62,0.26,0.11"
         >
             <div className="hero-meta intro-item" style={{ ["--d" as string]: "0.1s" }}>
                 <span className="mono hide-sm">Portfolio ’26</span>

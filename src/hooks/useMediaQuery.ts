@@ -26,6 +26,12 @@ export function useIsCoarsePointer(): boolean {
     return useMediaQuery("(hover: none), (pointer: coarse)");
 }
 
+/** Phones, tablets and any touch-first device: native scrolling runs ahead of
+ *  WebGL there, so DOM-mirrored text/images would visibly lag and shake. */
+export function useIsLite(): boolean {
+    return useMediaQuery("(max-width: 899px), (hover: none), (pointer: coarse)");
+}
+
 export function usePrefersReducedMotion(): boolean {
     return useMediaQuery("(prefers-reduced-motion: reduce)");
 }
